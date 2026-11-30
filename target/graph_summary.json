@@ -1,0 +1,1 @@
+{"_invocation_id": "1aba41d9-f73d-49ee-8431-ed856b0670e8", "linked": {"0": {"name": "source.northwind_dw.raw.suppliers", "type": "source", "succ": [1]}, "1": {"name": "model.northwind_dw.stg_suppliers", "type": "model"}}}
