@@ -7,7 +7,11 @@ Phatchariya_Phunontha_683020589-0
 `python -m venv .venv`
 
 ```python 
-python -m venv .venv
-pip install -r requirements.txt
+#run these every time for CODESPACES
+python -m venv .venv #create python env.
+# ติดตั้ง python
+source .venv/bin/activate # activate python env
+pip install -r requirements.txt #
+pyhon scripts/data_extract.py
 
 print('Hello World')```
