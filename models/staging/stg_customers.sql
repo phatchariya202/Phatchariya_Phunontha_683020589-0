@@ -21,3 +21,4 @@ select distinct
     notes,
     attachments
 from {{ source('raw', 'customer') }}
+
