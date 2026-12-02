@@ -1,17 +1,14 @@
-# Phatchariya_Phunontha_683020589-0
-Phatchariya_Phunontha_683020589-0
+# Northwind Data Warehouse
 
-# **Command Lines**
+Load the two source systems, build the staging and warehouse models, and check
+the results:
 
-- Create python env. with the name: .venv
-`python -m venv .venv`
+```bash
+python scripts/load_raw.py
+dbt build --profiles-dir .
+python scripts/check_warehouse.py
+```
 
-```python 
-#run these every time for CODESPACES
-python -m venv .venv #create python env.
-# ติดตั้ง python
-source .venv/bin/activate # activate python env
-pip install -r requirements.txt #
-pyhon scripts/data_extract.py
-
-print('Hello World')```
+The warehouse is built in `northwind.duckdb`. `dbt build` runs the model tests;
+the check script validates expected row counts, dimension keys, and sales
+totals against the raw source tables.
