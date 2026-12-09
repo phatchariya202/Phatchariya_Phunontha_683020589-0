@@ -1,9 +1,9 @@
 
   
   create view "northwind"."main_staging"."stg_employees__dbt_tmp" as (
-    select
-    id              as employee_id,
-    company,
+    select distinct
+    id as employee_id,
+    company as employee_company,
     last_name,
     first_name,
     email_address,

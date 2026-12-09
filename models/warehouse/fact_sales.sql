@@ -1,44 +1,113 @@
-with order_details as (
-    select * from {{ ref('stg_order_details') }}
-    union all
-    select * from {{ ref('stg_legacy_order_details') }}
-),
-orders as (
-    select * from {{ ref('stg_orders') }}
-    union all
-    select * from {{ ref('stg_legacy_orders') }}
-)
+with orders as (
+    select
+        source_system,
+        order_id,
+        employee_id,
+        customer_id,
+        order_date,
+        shipped_date,
+        paid_date,
+        shipper_id
+    from {{ ref('stg_orders') }}
 
+    union all
+
+    select
+        source_system,
+        order_id,
+        employee_id,
+        customer_id,
+        order_date,
+        shipped_date,
+        paid_date,
+        shipper_id
+    from {{ ref('stg_legacy_orders') }}
+),
+order_details as (
+    select
+        source_system,
+        order_id,
+        product_id,
+        quantity,
+        unit_price,
+        discount,
+        status_id,
+        date_allocated,
+        purchase_order_id,
+        inventory_id
+    from {{ ref('stg_order_details') }}
+
+    union all
+
+    select
+        source_system,
+        order_id,
+        product_id,
+        quantity,
+        unit_price,
+        discount,
+        status_id,
+        date_allocated,
+        purchase_order_id,
+        inventory_id
+    from {{ ref('stg_legacy_order_details') }}
+),
+order_lines as (
+    select
+        o.source_system,
+        o.order_id,
+        o.employee_id,
+        o.customer_id,
+        o.order_date,
+        o.shipped_date,
+        o.paid_date,
+        o.shipper_id,
+        d.product_id,
+        d.quantity,
+        d.unit_price,
+        d.discount,
+        d.status_id,
+        d.date_allocated,
+        d.purchase_order_id,
+        d.inventory_id,
+        cast(
+            cast(d.quantity as decimal(18, 4))
+            * cast(d.unit_price as decimal(18, 4))
+            * (1 - cast(d.discount as decimal(5, 2)))
+            as decimal(18, 4)
+        ) as net_amount
+    from orders as o
+    inner join order_details as d
+        on o.source_system = d.source_system
+        and o.order_id = d.order_id
+)
 select
-    cast(strftime(o.order_date, '%Y%m%d') as integer) as order_date_key,
-    c.customer_key,
-    e.employee_key,
-    p.product_key,
-    coalesce(s.shipper_key, 0) as shipper_key,
-    d.source_system,
-    d.order_id,
-    d.quantity,
-    d.unit_price,
-    d.discount,
-    d.quantity * d.unit_price * (1 - d.discount) as net_amount,
-    d.status_id,
-    d.date_allocated,
-    d.purchase_order_id,
-    d.inventory_id,
-    o.shipped_date,
-    o.paid_date,
+    dd.date_key as order_date_key,
+    dc.customer_key,
+    de.employee_key,
+    dp.product_key,
+    coalesce(ds.shipper_key, 0) as shipper_key,
+    ol.source_system,
+    ol.order_id,
+    ol.quantity,
+    ol.unit_price,
+    ol.discount,
+    ol.net_amount,
+    ol.status_id,
+    ol.date_allocated,
+    ol.purchase_order_id,
+    ol.inventory_id,
+    ol.shipped_date,
+    ol.paid_date,
     current_timestamp as insertion_timestamp
-from order_details as d
-inner join orders as o
-    on d.source_system = o.source_system
-    and d.order_id = o.order_id
-inner join {{ ref('dim_customer') }} as c
-    on o.customer_id = c.customer_id
-inner join {{ ref('dim_employee') }} as e
-    on o.employee_id = e.employee_id
-inner join {{ ref('dim_product') }} as p
-    on d.product_id = p.product_id
-left join {{ ref('dim_shipper') }} as s
-    on o.shipper_id = s.shipper_id
-inner join {{ ref('dim_date') }} as dt
-    on o.order_date = dt.full_date
+from order_lines as ol
+left join {{ ref('dim_date') }} as dd
+    on ol.order_date = dd.date_day
+left join {{ ref('dim_customer') }} as dc
+    on ol.customer_id = dc.customer_id
+left join {{ ref('dim_employee') }} as de
+    on ol.employee_id = de.employee_id
+left join {{ ref('dim_product') }} as dp
+    on ol.product_id = dp.product_id
+left join {{ ref('dim_shipper') }} as ds
+    on ol.shipper_id = ds.shipper_id

@@ -5,9 +5,9 @@ select
     product_id,
     quantity,
     unit_price,
-    cast(discount as double) as discount,
+    cast(discount as decimal(5, 2)) as discount,
     status_id,
-    cast(try_cast(nullif(trim(date_allocated), '') as date) as date) as date_allocated,
+    cast(nullif(cast(date_allocated as varchar), '') as date) as date_allocated,
     purchase_order_id,
     inventory_id
 from {{ source('raw', 'legacy_order_details') }}

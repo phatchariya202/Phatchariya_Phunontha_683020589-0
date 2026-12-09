@@ -1,11 +1,8 @@
 
   
   create view "northwind"."main_staging"."stg_customers__dbt_tmp" as (
-    -- ไฟล์ต้นทางมีแถวซ้ำกันทั้งแถว 1 แถว (30 แถว แต่มีลูกค้าจริง 29 ราย)
--- select distinct ตัดแถวที่เหมือนกันทุกคอลัมน์ให้เหลือแถวเดียว
-
-select distinct
-    id              as customer_id,
+    select distinct
+    id          as customer_id,
     company,
     last_name,
     first_name,
