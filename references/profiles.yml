@@ -1,8 +1,10 @@
 # การเชื่อมต่อของ dbt — เก็บไว้ในโฟลเดอร์โปรเจกต์ได้ เพราะ DuckDB ไม่มีรหัสผ่าน
+#ชื่อ prifile -ต้องตรงกับค่า `profile:` ใน dbt_project.yml
 northwind_dw:
   target: dev
   outputs:
     dev:
+# 
       type: duckdb
       path: northwind_dw.duckdb
       threads: 1

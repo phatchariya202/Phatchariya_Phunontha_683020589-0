@@ -1,11 +1,12 @@
-print('Hello World')
-print('My name is: Phatchariya 683020589-0')
+print('Hello World\n')
+print('My name is: Nattathida Pansawat')
+
 """
 E + L ของ ELT: อ่านไฟล์ CSV ของ Northwind จาก 2 ระบบ แล้วโหลดเข้า DuckDB โดยไม่แก้ไขเนื้อหา
 
-    python scripts/load_raw.py
+    python scripts/data_extract.py
 
-ผลลัพธ์: ไฟล์ northwind.duckdb ที่มี schema ชื่อ raw และตาราง 9 ตาราง (จากระบบขายปัจจุบัน 7 และระบบขายเดิม 2)
+ผลลัพธ์: ไฟล์ northwind.duckdb ที่มี schema ชื่อ raw และตาราง 9 ตาราง
 รันซ้ำได้กี่ครั้งก็ได้ (CREATE OR REPLACE) ผลลัพธ์เหมือนเดิมทุกครั้ง
 """
 
@@ -18,17 +19,18 @@ import duckdb
 sys.stdout.reconfigure(encoding="utf-8")
 
 ROOT = Path(__file__).resolve().parent.parent
-DATA_DIR = ROOT / "data"
+DATA_DIR = ROOT / "raw_data"
 DB_PATH = ROOT / "northwind.duckdb"
 
 # ตารางใน schema raw -> ไฟล์ต้นทาง (มาจาก 2 ระบบ)
 SOURCES = {
     # แหล่ง A: ระบบขายปัจจุบัน
-   "customer": "raw/customer.csv",
+    "customer": "raw/customer.csv",
     "employees": "raw/employees.csv",
-    "suppliers": "raw/suppliers.csv",
-    "shippers": "raw/shippers.csv",
     "products": "raw/products.csv",
+    "shippers": "raw/shippers.csv",
+    "suppliers": "raw/suppliers.csv",
+    # แหล่ง A: ใบสั่งซื้อและรายการสินค้า
     "orders": "raw/orders.csv",
     "order_details": "raw/order_details.csv",
     # แหล่ง B: ระบบขายเดิม (มีเฉพาะใบสั่งซื้อและรายการสินค้า)
