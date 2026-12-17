@@ -7,14 +7,28 @@
     from (
       
     
-  select
-    source_system,
-    order_id,
-    product_key,
-    count(*) as n
-from "northwind"."main_warehouse"."fact_sales"
-group by source_system, order_id, product_key
-having count(*) > 1
+  with source_total as (
+    select sum(quantity * unit_price * (1 - discount)) as amount
+    from (
+        select quantity, unit_price, discount
+        from "northwind"."raw"."order_details"
+        union all
+        select quantity, unit_price, discount
+        from "northwind"."raw"."legacy_order_details"
+    )
+),
+
+dw_total as (
+    select sum(net_amount) as amount
+    from "northwind"."main_warehouse"."fact_sales"
+)
+
+select
+    s.amount as source_amount,
+    d.amount as dw_amount
+from source_total s
+cross join dw_total d
+where abs(s.amount - d.amount) > 0.01
   
   
       
